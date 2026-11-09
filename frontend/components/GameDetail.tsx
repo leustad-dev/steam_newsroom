@@ -1,6 +1,7 @@
 import { DialogButton, Navigation } from 'millennium';
 import { useState } from 'react';
 import type { LibraryGame } from '../library/steamLibrary';
+import { openGameInSteam } from '../library/gameNavigation';
 import { isHistoryWindow, sortedPosts, type NewsPost } from '../news/news';
 import { useGameHistory, useHistoryPreference } from '../news/useGameHistory';
 import { GameArtwork, playtimeLabel } from './GameTile';
@@ -23,7 +24,7 @@ export function GameDetail({ accountId, game, selectedPost, refreshAt, onBack, o
       <div className="nr-detail-header">
         <div className="nr-detail-art"><GameArtwork game={game} /></div>
         <div className="nr-detail-info">
-          <h2><DialogButton className="nr-link" onClick={() => owned ? Navigation.Navigate(`/library/app/${game.appId}`) : Navigation.NavigateToExternalWeb(`https://store.steampowered.com/app/${game.appId}/`)} aria-label={`Open ${game.name} in ${owned ? 'Steam Library' : 'Steam Store'}`}>
+          <h2><DialogButton className="nr-link" onClick={() => openGameInSteam(Navigation, game.appId, owned)} aria-label={`Open ${game.name} in ${owned ? 'Steam Library' : 'Steam Store'}`}>
             {game.name} <span aria-hidden="true">↗</span>
           </DialogButton></h2>
           <p className="nr-game-meta"><Icon name="clock" />{playtimeLabel(game.playtimeMinutes)} · {game.installation === 'installed' ? 'Installed' : 'Not Installed'}</p>

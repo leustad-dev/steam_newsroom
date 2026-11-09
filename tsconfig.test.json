@@ -10,6 +10,7 @@
   },
   "include": [
     "frontend/library/steamLibrary.ts",
+    "frontend/library/gameNavigation.ts",
     "frontend/news/news.ts",
     "frontend/news/queue.ts",
     "frontend/news/cache.ts",

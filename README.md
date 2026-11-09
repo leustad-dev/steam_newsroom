@@ -4,7 +4,7 @@ Keep up with your games, even when they are not installed.
 
 Steam Newsroom is a plugin for desktop Steam, powered by [Millennium](https://steambrew.app/). It brings recent developer announcements and updates from your library into one place, with Favorites for games you want to follow and an Ignore list for games you do not.
 
-**Version 0.9.1 is a beta tested on Fedora Linux. Windows support has not been verified.** This is an independent community project, not affiliated with Valve or endorsed by SteamBrew.
+**Steam Newsroom is beta software, tested on Fedora Linux. Windows support has not been verified.** This is an independent community project, not affiliated with Valve or endorsed by SteamBrew.
 
 ## Features
 
@@ -45,7 +45,7 @@ The first news scan loads progressively. Some games may take longer to check; fa
 
 ## Using Steam Newsroom
 
-- Click a game's artwork to open its history. Click a headline to open the game with that post expanded.
+- Click a game's artwork to open its history. Click a headline to open the game with that post expanded. In game history, the game name opens its Library page if owned, or its Store page inside Steam if unowned.
 - Click the star on a Library or News & Updates card to add a favorite. Click the lit star again to remove it, or use the red minus in Favorites.
 - Use **Ignore** at the upper-left of a card to hide a non-favorite. The **Ignored** tab lists names with an **Unignore** action; unignoring automatically queues a fresh news check.
 - Use **Refresh** for a manual update. The **⋯** menu contains library refresh, saved-news clearing and a return to Steam Library.

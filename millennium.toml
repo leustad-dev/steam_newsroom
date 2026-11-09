@@ -1,7 +1,7 @@
 [plugin]
 id = "steam-newsroom"
 name = "Steam Newsroom"
-version = "0.9.1"
+version = "0.9.2"
 author = "Leustad"
 description = "Recent developer news and updates from your Steam library."
 

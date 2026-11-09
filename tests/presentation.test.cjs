@@ -79,3 +79,32 @@ test('out-of-range source dates have a safe display fallback', () => {
   assert.equal(postDateLabel(Number.MAX_SAFE_INTEGER), 'Date unavailable');
   assert.equal(postDateLabel(Number.NaN), 'Date unavailable');
 });
+
+const { openGameInSteam } = require('../.test-build/library/gameNavigation.js');
+test('unowned Favorite game-title links open the Store inside Steam, never the external browser', () => {
+  const calls = [];
+  openGameInSteam({
+    Navigate: () => assert.fail('Unowned games need their Store page'),
+    NavigateToSteamWeb: url => calls.push(url),
+    NavigateToExternalWeb: () => assert.fail('Game titles must stay in Steam'),
+  }, '3393110', false);
+  assert.deepEqual(calls, ['https://store.steampowered.com/app/3393110/']);
+});
+test('owned game-title links retain their Steam Library destination', () => {
+  const calls = [];
+  openGameInSteam({
+    Navigate: path => calls.push(path),
+    NavigateToSteamWeb: () => assert.fail('Owned games retain Library navigation'),
+    NavigateToExternalWeb: () => assert.fail('Game titles must stay in Steam'),
+  }, '570', true);
+  assert.deepEqual(calls, ['/library/app/570']);
+});
+test('game-title navigation rejects malformed identifiers before calling the host', () => {
+  const navigation = {
+    Navigate: () => assert.fail('Invalid ID must not navigate'),
+    NavigateToSteamWeb: () => assert.fail('Invalid ID must not open a URL'),
+  };
+  for (const appId of ['', '0', '-1', '../570', '570?next=https://example.com', '4294967296', 'https://example.com', 570]) {
+    for (const owned of [true, false]) assert.throws(() => openGameInSteam(navigation, appId, owned), /Invalid game identifier/);
+  }
+});
