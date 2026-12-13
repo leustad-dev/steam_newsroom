@@ -129,6 +129,19 @@ function fetch_news(appid, before)
     return response.body
 end
 
+---@ffi
+---@return string
+function fetch_plugin_releases()
+    return require("updater").releases()
+end
+
+---@ffi
+---@param tag string
+---@return string
+function install_plugin_update(tag)
+    return require("updater").install(tag)
+end
+
 return {
     on_load = function() millennium.ready() end,
     on_unload = function() end,

@@ -7,3 +7,4 @@ require('./presentation.test.cjs');
 require('./favorites.test.cjs');
 require('./ignored.test.cjs');
 require('./scanProgress.test.cjs');
+require('./updates.test.cjs');

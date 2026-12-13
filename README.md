@@ -73,6 +73,8 @@ The first news scan loads progressively. Some games may take longer to check; fa
 
 To update, fully quit Steam, replace the existing `.star` file with the new release, then reopen Steam. Replacing the plugin file keeps your saved preferences.
 
+Version 0.9.3 adds a plugin update notice with **Update plugin**, **View release** and **Dismiss**, plus **Check for plugin updates** in the **⋯** menu. It checks GitHub at most once daily while Newsroom is open, includes published betas and remembers dismissed versions. The update button verifies the release checksum, saves a backup beside the installed bundle and asks you to restart Steam. Users of v0.9.2 or earlier need to install v0.9.3 manually once to get this feature.
+
 To uninstall, fully quit Steam and remove `steam-newsroom.star` from Millennium's plugins directory. This removes the plugin; its saved settings and news cache may remain in Millennium's configuration directory.
 
 ## Current limitations

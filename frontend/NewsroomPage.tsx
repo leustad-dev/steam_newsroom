@@ -13,12 +13,15 @@ import { GameTile } from './components/GameTile';
 import { NewsPostView } from './components/NewsPostView';
 import { Icon } from './components/Icon';
 import { ScanProgress } from './components/ScanProgress';
+import { usePluginUpdates } from './updates/usePluginUpdates';
+import { PluginUpdateNotice } from './components/PluginUpdateNotice';
 import { newsroomStyles } from './styles';
 
 const PAGE_SIZE = 48;
 type View = 'news' | 'library' | 'favorites' | 'ignored';
 
 export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visible: boolean) => void }) => {
+  const updates = usePluginUpdates();
   const favoriteFeedback = useFavoriteFeedback();
   const weekly = useNewsroomSession();
   const favorites = useFavorites();
@@ -124,6 +127,7 @@ export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visi
           }}>
             <summary aria-label="More Newsroom actions" title="More actions">⋯</summary>
             <div className="nr-more-menu" role="group" aria-label="More Newsroom actions">
+              <DialogButton className="nr-link" onClick={() => { closeMenu(); void updates.check(); }} disabled={updates.checking || updates.installing || updates.installed}>Check for plugin updates</DialogButton>
               <DialogButton className="nr-link" onClick={() => { closeMenu(); Navigation.Navigate('/library/home'); }}>Back to Steam Library</DialogButton>
               <DialogButton className="nr-link" onClick={() => { closeMenu(); weekly.refreshLibrary(); }}>Refresh library</DialogButton>
               <DialogButton className="nr-link" onClick={() => { closeMenu(); void weekly.clearSavedNews(); }} disabled={weekly.restoring || weekly.clearing}>Clear saved news</DialogButton>
@@ -132,6 +136,7 @@ export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visi
         </div>
       </header>
 
+      <PluginUpdateNotice updates={updates} />
       <nav className="nr-tabs" aria-label="Newsroom views">
         <DialogButton className="nr-tab" aria-pressed={view === 'news'} onClick={() => changeView('news')}>News & Updates</DialogButton>
         <DialogButton className="nr-tab" aria-pressed={view === 'library'} onClick={() => changeView('library')}>Library · {games.length}</DialogButton>

@@ -23,6 +23,8 @@
     "frontend/news/display.ts",
     "frontend/favorites/favorites.ts",
     "frontend/favorites/suggestions.ts",
-    "frontend/ignored/ignored.ts"
+    "frontend/ignored/ignored.ts",
+    "frontend/updates/releases.ts",
+    "frontend/updates/updates.ts"
   ]
 }

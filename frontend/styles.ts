@@ -34,6 +34,10 @@ export const newsroomStyles = `
 .steam-newsroom-page .nr-subtitle { color: var(--nr-muted); margin-top: 6px; }
 .steam-newsroom-page .nr-header-actions { display: flex; align-items: center; gap: 14px; padding-top: 4px; }
 .steam-newsroom-page .nr-timer { color: var(--nr-muted); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+.steam-newsroom-page .nr-update-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; margin: 0 0 20px; border: 1px solid #386b8a; border-radius: 8px; background: #1a3244; }
+.steam-newsroom-page .nr-update-notice p { color: var(--nr-muted); font-size: 12px; margin-top: 5px; }
+.steam-newsroom-page .nr-update-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.steam-newsroom-page .nr-update-notice .nr-update-error { color: #ffafb4; }
 .steam-newsroom-page .nr-more { position: relative; }
 .steam-newsroom-page .nr-more summary { list-style: none; cursor: pointer; padding: 7px 13px; border: 1px solid var(--nr-border); border-radius: 6px; background: #22303e; font-size: 20px; line-height: 1.25; }
 .steam-newsroom-page .nr-more summary::-webkit-details-marker { display: none; }
