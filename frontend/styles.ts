@@ -43,6 +43,51 @@ export const newsroomStyles = `
 .steam-newsroom-page button.nr-tab { padding: 11px 18px !important; background: #22303e !important; color: #c0cfdd !important; border-radius: 5px 5px 0 0 !important; line-height: 1.4 !important; }
 .steam-newsroom-page button.nr-tab[aria-pressed=true] { background: #184364 !important; color: #89d8ff !important; border-color: #24658d !important; border-bottom: 3px solid #66c7f5 !important; font-weight: 600 !important; padding-bottom: 9px !important; }
 .steam-newsroom-page button.nr-tab:hover { color: #fff !important; background: #2b4052 !important; }
+.steam-newsroom-page button.nr-store-card { display: flex; align-items: center; gap: 18px; max-width: 650px; width: 100%; padding: 12px; margin: 16px 0; border: 1px solid var(--nr-border); border-radius: 8px; background: #213240; color: var(--nr-text); text-align: left; white-space: normal; font: inherit; cursor: pointer; }
+.steam-newsroom-page button.nr-store-card:hover { background: #2a4357; border-color: #64849d; }
+.steam-newsroom-page .nr-store-art { width: 180px; max-width: 45%; flex-shrink: 0; overflow: hidden; border-radius: 5px; }
+.steam-newsroom-page .nr-store-caption { display: block; color: var(--nr-accent); font-size: 13px; margin-top: 5px; }
+.steam-newsroom-page .nr-tab-star { color: #ffd36a; margin-right: 5px; }
+.steam-newsroom-page .nr-scan { position: relative; margin: 20px 0; border: 1px solid var(--nr-border); border-radius: 8px; background: #1a2935; cursor: pointer; }
+.steam-newsroom-page .nr-scan-expanded { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 250ms ease, opacity 200ms ease; }
+.steam-newsroom-page .nr-scan-expanded > div { min-height: 0; overflow: hidden; }
+.steam-newsroom-page .nr-scan-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 26px; align-items: center; padding: 18px; }
+.steam-newsroom-page .nr-scan-graph { min-width: 0; }
+.steam-newsroom-page .nr-scan-scroll { max-height: 104px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #668197 #122330; cursor: default; }
+.steam-newsroom-page .nr-scan-scroll::-webkit-scrollbar { width: 8px; }
+.steam-newsroom-page .nr-scan-scroll::-webkit-scrollbar-track { background: #122330; border-radius: 4px; }
+.steam-newsroom-page .nr-scan-scroll::-webkit-scrollbar-thumb { background: #668197; border-radius: 4px; }
+.steam-newsroom-page .nr-scan-scroll:focus-visible { outline: 2px solid var(--nr-accent); outline-offset: 3px; }
+.steam-newsroom-page .nr-scan-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); grid-auto-rows: 20px; gap: 8px 5px; padding-right: 6px; }
+.steam-newsroom-page .nr-scan-tile { display: block; border-radius: 3px; background: #46525d; transition: background 180ms ease; }
+.steam-newsroom-page .nr-scan-tile.nr-scan-success { background: #5ba67d; }
+.steam-newsroom-page .nr-scan-tile.nr-scan-error { background: #d16c71; }
+.steam-newsroom-page .nr-scan-hint { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--nr-muted); font-size: 11px; }
+.steam-newsroom-page .nr-scan-summary { display: grid; gap: 7px; border-left: 1px solid var(--nr-border); padding-left: 24px; }
+.steam-newsroom-page button.nr-scan-toggle { position: absolute; top: 12px; right: 14px; z-index: 1; font-size: 12px !important; }
+.steam-newsroom-page .nr-scan-title { padding-right: 20px; font-size: 14px; }
+.steam-newsroom-page .nr-scan-total { font-size: 19px; }
+.steam-newsroom-page .nr-scan-counts { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--nr-muted); }
+.steam-newsroom-page .nr-scan-counts > span::before { content: ''; display: inline-block; width: 8px; height: 7px; border-radius: 2px; background: #46525d; margin-right: 6px; }
+.steam-newsroom-page .nr-scan-counts > .nr-scan-success::before { background: #5ba67d; }
+.steam-newsroom-page .nr-scan-counts > .nr-scan-error::before { background: #d16c71; }
+.steam-newsroom-page .nr-scan-compact { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 250ms ease, opacity 200ms ease; }
+.steam-newsroom-page .nr-scan-compact-row { min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 0 100px 0 18px; color: var(--nr-muted); font-size: 12px; transition: padding 250ms ease; }
+.steam-newsroom-page .nr-scan-compact .nr-scan-counts { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+.steam-newsroom-page .nr-scan-compact-row > button.nr-link:not(.nr-scan-toggle) { margin-left: auto; }
+.steam-newsroom-page .nr-scan-collapsed .nr-scan-expanded { grid-template-rows: 0fr; opacity: 0; }
+.steam-newsroom-page .nr-scan-collapsed .nr-scan-compact { grid-template-rows: 1fr; opacity: 1; }
+.steam-newsroom-page .nr-scan-collapsed .nr-scan-compact-row { padding-top: 12px; padding-bottom: 12px; }
+@container (max-width: 700px) {
+  .steam-newsroom-page .nr-scan-layout { grid-template-columns: minmax(0, 1fr) 170px; gap: 14px; padding: 14px; }
+  .steam-newsroom-page .nr-scan-summary { padding-left: 14px; }
+  .steam-newsroom-page .nr-scan-hint > span:first-child { display: none; }
+}
+@container (max-width: 420px) {
+  .steam-newsroom-page .nr-scan-layout { grid-template-columns: minmax(0, 1fr); }
+  .steam-newsroom-page .nr-scan-summary { border-left: 0; padding-left: 0; }
+  .steam-newsroom-page .nr-scan-counts { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+}
 .steam-newsroom-page .nr-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin: 16px 0 20px; }
 .steam-newsroom-page .nr-context { flex: 1 1 220px; color: #cedce8; font-size: 14px; }
 .steam-newsroom-page .nr-search { position: relative; display: flex; align-items: center; flex: 0 1 320px; min-width: 210px; color: var(--nr-muted); }
@@ -53,9 +98,6 @@ export const newsroomStyles = `
 .steam-newsroom-page .nr-search-clear:hover { background: #3b5061; color: white; }
 .steam-newsroom-page .nr-sort { display: flex; align-items: center; gap: 8px; color: var(--nr-muted); font-size: 13px; }
 .steam-newsroom-page select { height: 40px; max-width: 100%; background: #223241; border: 1px solid #3a4f62; border-radius: 6px; color: var(--nr-text); padding: 8px 28px 8px 12px; font: inherit; color-scheme: dark; cursor: pointer; }
-.steam-newsroom-page .nr-status { display: flex; align-items: center; gap: 8px; color: var(--nr-muted); font-size: 13px; }
-.steam-newsroom-page .nr-status svg { color: #8dbb65; }
-.steam-newsroom-page .nr-status.nr-attention svg { color: #dfb96c; }
 .steam-newsroom-page button.nr-link { background: transparent !important; color: var(--nr-accent) !important; padding: 0 !important; display: inline-flex; align-items: center; gap: 7px; line-height: 1.5 !important; text-align: left; white-space: normal; }
 .steam-newsroom-page button.nr-link:hover { color: #b4e8ff !important; background: #ffffff07 !important; }
 .steam-newsroom-page .nr-grid { display: grid; gap: 22px; align-items: stretch; }
@@ -138,7 +180,7 @@ export const newsroomStyles = `
 .steam-newsroom-page .nr-favorite-results button span { overflow-wrap: anywhere; }
 .steam-newsroom-page .nr-favorite-results .nr-detail-hint { flex-shrink: 0; }
 @container (max-width: 1400px) { .steam-newsroom-page .nr-news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .steam-newsroom-page .nr-library-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@container (max-width: 1100px) { .steam-newsroom-page .nr-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steam-newsroom-page .nr-library-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .steam-newsroom-page .nr-status { flex-basis: 100%; } }
+@container (max-width: 1100px) { .steam-newsroom-page .nr-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steam-newsroom-page .nr-library-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (max-width: 850px) { .steam-newsroom-page .nr-library-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .steam-newsroom-page .nr-context { flex-basis: 100%; } }
 @container (max-width: 600px) { .steam-newsroom-page .nr-news-grid { grid-template-columns: 1fr; } .steam-newsroom-page .nr-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steam-newsroom-page .nr-search { flex: 1 1 220px; } }
 @media (max-width: 700px) { .steam-newsroom-page { padding: 22px 18px 100px; } .steam-newsroom-page .nr-header { flex-direction: column; gap: 14px; } .steam-newsroom-page .nr-title { font-size: 26px; } .steam-newsroom-page .nr-post { padding: 16px; } }

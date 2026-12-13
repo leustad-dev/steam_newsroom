@@ -1,3 +1,4 @@
+import type { ScanResults } from '../news/scanProgress';
 import type { LibraryGame } from '../library/steamLibrary';
 import { artworkCandidates } from '../library/artwork';
 import { decodeNewsResponse, loadNewsWindow, WEEK_SECONDS, sortedPosts, sortGames, type SortOrder, type NewsIndex, type PageReader } from '../news/news';
@@ -60,6 +61,7 @@ export class FavoritesSession {
   accountId?: string;
   games: Favorite[] = [];
   news: NewsIndex = {};
+  scanResults?: ScanResults;
   ready = false;
   loading = false;
   scanning = false;
@@ -76,7 +78,7 @@ export class FavoritesSession {
   setAccount(accountId?: string) {
     if (this.accountId === accountId) return;
     this.controller?.abort(); ++this.epoch;
-    this.accountId = accountId; this.games = []; this.news = {}; this.ready = false;
+    this.accountId = accountId; this.games = []; this.news = {}; this.scanResults = undefined; this.ready = false;
     this.loading = false; this.scanning = false; this.warning = ''; this.nextRefreshAt = 0;
     this.emit();
     if (accountId) void this.restore();
@@ -136,6 +138,8 @@ export class FavoritesSession {
     if (!this.scanReady() || !this.ready || this.scanning) return;
     const controller = new AbortController(); this.controller = controller;
     const games = this.games.filter(game => this.allowed(game.appId)), now = Math.floor(this.clock() / 1000);
+    const scanResults: ScanResults = {};
+    this.scanResults = scanResults;
     this.scanning = true; this.nextRefreshAt = this.clock() + 15 * 60000; this.emit();
     let index = 0;
     const worker = async () => {
@@ -145,8 +149,10 @@ export class FavoritesSession {
           const result = await loadNewsWindow(this.reader, appId, { since: now - WEEK_SECONDS, now, signal: controller.signal });
           if (controller.signal.aborted) return;
           this.news = { ...this.news, [appId]: { ...result, status: 'ready' } };
+          scanResults[appId] = 'success';
         } catch (error) {
           if (controller.signal.aborted) return;
+          scanResults[appId] = 'error';
           this.news = { ...this.news, [appId]: { status: 'error', posts: this.news[appId]?.posts ?? [], complete: false,
             error: error instanceof Error ? error.message : 'Could not check news.' } };
         }
@@ -161,5 +167,5 @@ export class FavoritesSession {
     await Promise.all([worker(), worker()]);
     if (!controller.signal.aborted) { this.scanning = false; this.emit(); }
   };
-  dispose() { this.controller?.abort(); ++this.epoch; this.listeners.clear(); this.accountId = undefined; this.games = []; this.news = {}; this.ready = false; }
+  dispose() { this.controller?.abort(); ++this.epoch; this.listeners.clear(); this.accountId = undefined; this.games = []; this.news = {}; this.scanResults = undefined; this.ready = false; }
 }

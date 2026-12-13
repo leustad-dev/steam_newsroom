@@ -1,7 +1,9 @@
 import { DialogButton, Navigation } from 'millennium';
 import { useState } from 'react';
 import type { PostMedia as Media } from '../news/media';
-import { buttonStyle } from './GameTile';
+import { buttonStyle, GameArtwork } from './GameTile';
+import { artworkCandidates } from '../library/artwork';
+import { openGameInSteam } from '../library/gameNavigation';
 
 export function PostMedia({ media }: { media: Media }) {
   const [failed, setFailed] = useState(false);
@@ -25,6 +27,16 @@ export function PostMedia({ media }: { media: Media }) {
         </DialogButton>}
       <DialogButton style={{ ...buttonStyle, marginTop: '8px' }} onClick={() => Navigation.NavigateToExternalWeb(`https://www.youtube.com/watch?v=${id}`)}>Open on YouTube</DialogButton>
     </div>;
+  }
+  if (media.tag === 'steam-app' && media.appId) {
+    const appId = media.appId;
+    const name = media.title || 'View game on Steam';
+    const artworkUrls = artworkCandidates(appId);
+    return <DialogButton className="nr-store-card" onClick={() => openGameInSteam(Navigation, appId, false)}>
+      <div className="nr-store-art"><GameArtwork game={{ appId, name, artworkUrl: artworkUrls[0], artworkUrls,
+        installation: 'not-installed', playtimeMinutes: null }} /></div>
+      <span><strong>{name}</strong><span className="nr-store-caption">View on Steam ↗</span></span>
+    </DialogButton>;
   }
   if (failed || media.tag === 'media-unavailable') return <p>Media could not be displayed here. Open the original post to view it.</p>;
   if (media.tag === 'image' && media.src) return <img src={media.src} alt="Announcement image" loading="lazy" referrerPolicy="no-referrer"

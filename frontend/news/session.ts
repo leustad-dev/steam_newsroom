@@ -1,5 +1,6 @@
 import { readLibraryState, type LibraryState, type LibrarySnapshot } from '../library/steamLibrary';
 import { loadNewsWindow, NewsSourceError, WEEK_SECONDS, type NewsIndex, type PageReader } from './news';
+import type { ScanResults } from './scanProgress';
 import type { DiskCache } from './persistence';
 import type { HistoryCache } from './historyCache';
 
@@ -7,6 +8,7 @@ export const REFRESH_MS = 15 * 60 * 1000;
 export class NewsroomSession {
   library: LibraryState = { status: 'loading' };
   news: NewsIndex = {};
+  scanResults?: ScanResults;
   completed = 0;
   total = 0;
   scanning = false;
@@ -55,7 +57,7 @@ export class NewsroomSession {
       this.membership = membership;
       if (changedAccount) {
         this.ignoredIds = new Set(); this.ignoreReady = !this.waitForIgnored;
-        this.news = {}; this.completed = 0; this.total = 0; this.nextRefreshAt = 0; this.paused = false;
+        this.news = {}; this.scanResults = undefined; this.completed = 0; this.total = 0; this.nextRefreshAt = 0; this.paused = false;
         this.restored = false; this.histories?.restore([]);
       }
       this.restoring = false;
@@ -135,6 +137,8 @@ export class NewsroomSession {
     if (!this.ignoreReady) return;
     const ids = snapshot.games.map(game => game.appId).filter(id => !this.ignoredIds.has(id)).sort((a, b) => Number(priority.includes(b)) - Number(priority.includes(a)));
     this.news = Object.fromEntries(Object.entries(this.news).filter(([id]) => ids.includes(id)));
+    const scanResults: ScanResults = {};
+    this.scanResults = scanResults;
     this.completed = 0; this.total = ids.length; this.scanning = true; this.paused = false;
     this.nextRefreshAt = this.clock() + REFRESH_MS;
     const now = Math.floor(this.clock() / 1000);
@@ -149,8 +153,10 @@ export class NewsroomSession {
           if (signal.aborted) return;
           failures = 0;
           this.news = { ...this.news, [id]: { ...result, status: 'ready' } };
+          scanResults[id] = 'success';
         } catch (error) {
           if (signal.aborted) return;
+          scanResults[id] = 'error';
           failures++;
           if (failures >= 3 || error instanceof NewsSourceError && (error.status === 429 || error.status === 503)) this.paused = true;
           this.news = { ...this.news, [id]: {
@@ -176,7 +182,7 @@ export class NewsroomSession {
     this.persist(true);
     ++this.generation;
     this.controller?.abort(); this.listeners.clear();
-    this.library = { status: 'loading' }; this.news = {}; this.accountId = undefined;
+    this.library = { status: 'loading' }; this.news = {}; this.scanResults = undefined; this.accountId = undefined;
     this.ignoredIds.clear(); this.ignoreReady = !this.waitForIgnored;
     this.membership = ''; this.scanning = false; this.completed = 0; this.total = 0;
     this.nextRefreshAt = 0; this.paused = false; this.restoring = false; this.restored = false; this.clearing = false;

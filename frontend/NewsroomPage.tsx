@@ -12,6 +12,7 @@ import { GameDetail } from './components/GameDetail';
 import { GameTile } from './components/GameTile';
 import { NewsPostView } from './components/NewsPostView';
 import { Icon } from './components/Icon';
+import { ScanProgress } from './components/ScanProgress';
 import { newsroomStyles } from './styles';
 
 const PAGE_SIZE = 48;
@@ -61,7 +62,6 @@ export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visi
   const failedGames = (view === 'favorites' ? savedGames : games).filter(game => activeNews[game.appId]?.status === 'error');
   const failed = failedGames.length;
   const activeGames = view === 'favorites' ? savedGames : games;
-  const checked = activeGames.filter(game => activeNews[game.appId]).length;
   const scanning = view === 'favorites' ? favorites.scanning : weekly.scanning;
   const paused = view !== 'favorites' && weekly.paused;
   const incomplete = activeGames.map(game => activeNews[game.appId]).filter(entry => entry?.status === 'ready' && !entry.complete).length;
@@ -112,10 +112,10 @@ export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visi
           <p className="nr-subtitle">News and updates for your games, all in one place.</p>
         </div>
         <div className="nr-header-actions">
-          <span className="nr-timer" role="timer" title={weekly.restored ? 'Saved news restored. Refresh continues automatically.' : 'News refreshes every 15 minutes while Steam runs.'}>
+          {!scanning && <span className="nr-timer" role="timer" title={weekly.restored ? 'Saved news restored. Refresh continues automatically.' : 'News refreshes every 15 minutes while Steam runs.'}>
             <Icon name="clock" />
-            {view === 'favorites' && favorites.loading ? 'Restoring Favorites…' : weekly.restoring ? 'Restoring saved news…' : (view === 'favorites' ? favorites.scanning : weekly.scanning) ? 'Refreshing news…' : `Next refresh ${refreshCountdown(view === 'favorites' ? favorites.nextRefreshAt : weekly.nextRefreshAt, Date.now())}`}
-          </span>
+            {view === 'favorites' && favorites.loading ? 'Restoring Favorites…' : weekly.restoring ? 'Restoring saved news…' : `Next refresh ${refreshCountdown(view === 'favorites' ? favorites.nextRefreshAt : weekly.nextRefreshAt, Date.now())}`}
+          </span>}
           <DialogButton className="nr-btn nr-primary" onClick={() => { weekly.refreshLibrary(); weekly.refreshNews(); void favorites.refresh(); }} disabled={weekly.scanning || weekly.restoring}>
             <Icon name="refresh" /> Refresh
           </DialogButton>
@@ -135,7 +135,7 @@ export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visi
       <nav className="nr-tabs" aria-label="Newsroom views">
         <DialogButton className="nr-tab" aria-pressed={view === 'news'} onClick={() => changeView('news')}>News & Updates</DialogButton>
         <DialogButton className="nr-tab" aria-pressed={view === 'library'} onClick={() => changeView('library')}>Library · {games.length}</DialogButton>
-        <DialogButton className="nr-tab" aria-pressed={view === 'favorites'} onClick={() => changeView('favorites')}>Favorites · {savedGames.length}</DialogButton>
+        <DialogButton className="nr-tab" aria-pressed={view === 'favorites'} onClick={() => changeView('favorites')}><span className="nr-tab-star" aria-hidden="true">★</span> Favorites · {savedGames.length}</DialogButton>
         <DialogButton className="nr-tab" aria-pressed={view === 'ignored'} onClick={() => changeView('ignored')}>Ignored · {ignored.games.length}</DialogButton>
       </nav>
       {ignored.loading && <div className="nr-notice" role="status">Restoring ignored games before checking news…</div>}
@@ -158,6 +158,10 @@ export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visi
         <GameDetail key={`${snapshot.accountId}:${selectedGame.appId}`} accountId={snapshot.accountId} game={selectedGame} owned={games.some(game => game.appId === selectedGame.appId)} selectedPost={selection?.post} refreshAt={weekly.nextRefreshAt} onBack={() => setSelection(undefined)} />
       ) : (
         <>
+          <ScanProgress key={snapshot.accountId} games={activeGames} news={activeNews}
+            results={view === 'favorites' ? favorites.scanResults : weekly.scanResults}
+            scanning={scanning} paused={paused} restoring={weekly.restoring || view === 'favorites' && favorites.loading}
+            incomplete={incomplete} hasFailures={failed > 0} showFailures={showFailures} onDetails={() => setShowFailures(value => !value)} />
           {view === 'favorites' && <FavoriteSearch key={snapshot.accountId} accountId={snapshot.accountId} />}
           <div className="nr-toolbar">
             <p className="nr-context">{view === 'news' ? 'Updates from the last 7 days' : view === 'favorites' ? 'Your favorites · updates from the last 7 days' : 'All your games. Installed or not.'}</p>
@@ -180,15 +184,6 @@ export const NewsroomPage = ({ onVisibilityChange }: { onVisibilityChange: (visi
                 <option value="news">Newest news</option>
               </select>
             </label>
-            <div className={`nr-status ${failed || incomplete || paused ? 'nr-attention' : ''}`} role="status"
-              title="Only games checked successfully can be confirmed to have no recent posts. Missing or failed checks do not mean there is no news.">
-              <Icon name={failed || incomplete || paused ? 'alert' : scanning ? 'refresh' : 'check'} />
-              <span>{view === 'favorites' ? `${scanning ? 'Checking · ' : ''}${checked} / ${savedGames.length} checked` : weekly.scanning ? `${weekly.completed} / ${weekly.total} checked` : weekly.paused ? `Paused · ${weekly.completed} checked` : `${weekly.completed} checked`}
-                {failed > 0 ? ` · ${failed} need attention` : ''}{incomplete > 0 ? ` · ${incomplete} partial` : ''}</span>
-              {failed > 0 && <DialogButton className="nr-link" aria-expanded={showFailures} onClick={() => setShowFailures(value => !value)}>
-                {showFailures ? 'Hide details' : 'View details'}
-              </DialogButton>}
-            </div>
           </div>
           {showFailures && failed > 0 && <section className="nr-failures" aria-label="Failed news checks">
             <h2>Games that could not be checked</h2>

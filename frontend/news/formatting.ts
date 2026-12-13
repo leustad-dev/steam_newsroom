@@ -63,7 +63,7 @@ export function parseContent(source: string): ContentNode {
   return normalizeContent(root);
 }
 
-const blocks = new Set<ContentTag>(['p', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'pre', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'image', 'video', 'youtube', 'media-unavailable']);
+const blocks = new Set<ContentTag>(['p', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'pre', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'image', 'video', 'youtube', 'steam-app', 'media-unavailable']);
 function normalizeContent(node: ContentNode, inCode = false): ContentNode {
   const code = inCode || node.tag === 'pre';
   const children = node.children.map(child => typeof child === 'string'

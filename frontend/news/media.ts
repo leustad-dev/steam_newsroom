@@ -1,6 +1,7 @@
 export interface PostMedia {
-  tag: 'image' | 'video' | 'youtube' | 'media-unavailable';
+  tag: 'image' | 'video' | 'youtube' | 'steam-app' | 'media-unavailable';
   src?: string; poster?: string; sources?: string[]; videoId?: string;
+  appId?: string; title?: string;
 }
 
 export function safeMediaUrl(value: string, video = false): string | undefined {
@@ -34,6 +35,23 @@ export function youtubeId(value: string): string | undefined {
   } catch { return; }
 }
 
+/** Dynamic links escape URL punctuation. Decode only that syntax, then validate the destination. */
+function dynamicMedia(value: string): PostMedia {
+  const decoded = value.replace(/\\([.:/?=&_#%\-])/g, '$1').replace(/&amp;/gi, '&');
+  const videoId = youtubeId(decoded);
+  if (videoId) return { tag: 'youtube', videoId };
+  try {
+    const url = new URL(decoded);
+    const match = /^\/app\/([1-9]\d{0,9})(?:\/([^/]*))?\/?$/.exec(url.pathname);
+    if (url.protocol === 'https:' && url.hostname === 'store.steampowered.com' && !url.username && !url.password && !url.port
+      && match && Number(match[1]) <= 0xffffffff) {
+      const title = decodeURIComponent(match[2] || '').replace(/_/g, ' ').trim().slice(0, 300) || 'View game on Steam';
+      return { tag: 'steam-app', appId: match[1], title };
+    }
+  } catch { /* Unsupported destinations use the original-post fallback. */ }
+  return { tag: 'media-unavailable' };
+}
+
 function attributes(source: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const match of source.matchAll(/\b([a-z][a-z0-9_-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]>]+))/gi)) {
@@ -47,7 +65,7 @@ export function extractMedia(source: string): { source: string; media: PostMedia
   const media: PostMedia[] = [];
   const cleaned = source.replace(/\[newsroommedia=[^\]]*\]/gi, '');
   const replaced = cleaned.replace(
-    /\[(img|previewyoutube|youtube|video|looping_media)([^\]]*)\]([\s\S]*?)\[\/\1\]|<img\b[^>]*>|<(video|iframe)\b[^>]*>[\s\S]*?<\/\4\s*>/gi,
+    /\[(img|previewyoutube|youtube|video|looping_media|dynamiclink)([^\]]*)\]([\s\S]*?)\[\/\1\]|<img\b[^>]*>|<(video|iframe)\b[^>]*>[\s\S]*?<\/\4\s*>/gi,
     (whole: string, bbTag: string | undefined, options: string | undefined, body: string | undefined) => {
       if (media.length >= 24) {
         if (media.length === 24) { media.push({ tag: 'media-unavailable' }); return '[newsroommedia=24]'; }
@@ -56,7 +74,9 @@ export function extractMedia(source: string): { source: string; media: PostMedia
       const tag = bbTag?.toLowerCase() ?? /^<(\w+)/.exec(whole)?.[1].toLowerCase();
       const attrs = attributes(bbTag ? options ?? '' : whole);
       let item: PostMedia = { tag: 'media-unavailable' };
-      if (tag === 'img') {
+      if (tag === 'dynamiclink') {
+        item = dynamicMedia(attrs.href || '');
+      } else if (tag === 'img') {
         const src = safeMediaUrl(bbTag ? body?.trim() || attrs.src || '' : attrs.src || '');
         if (src) item = { tag: 'image', src };
       } else if (tag === 'previewyoutube' || tag === 'youtube' || tag === 'iframe') {
